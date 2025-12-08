@@ -114,14 +114,14 @@ http://localhost:5000/api
 
 ### Endpoints
 
-| Method | Endpoint                      | Description           | Body                                              |
-|--------|-------------------------------|-----------------------|---------------------------------------------------|
-| POST   | `/vms`                        | Create VM             | `{name, memoryMB, cpuCount, diskGB, switchName}` |
-| GET    | `/vms`                        | List all VMs          | -                                                 |
-| POST   | `/vms/{name}/start`           | Start VM              | -                                                 |
-| POST   | `/vms/{name}/stop`            | Stop VM               | -                                                 |
-| DELETE | `/vms/{name}`                 | Delete VM             | -                                                 |
-| GET    | `/health`                     | Health check          | -                                                 |
+| Method | Endpoint            | Description  | Body                                             |
+| ------ | ------------------- | ------------ | ------------------------------------------------ |
+| POST   | `/vms`              | Create VM    | `{name, memoryMB, cpuCount, diskGB, switchName}` |
+| GET    | `/vms`              | List all VMs | -                                                |
+| POST   | `/vms/{name}/start` | Start VM     | -                                                |
+| POST   | `/vms/{name}/stop`  | Stop VM      | -                                                |
+| DELETE | `/vms/{name}`       | Delete VM    | -                                                |
+| GET    | `/health`           | Health check | -                                                |
 
 ### Example: Create VM
 
@@ -244,24 +244,29 @@ const CONFIG = {
 For production use, consider:
 
 1. **Disable Debug Mode**
+
    ```python
    app.run(debug=False, ...)
    ```
 
 2. **Use HTTPS**
+
    - Configure SSL certificates
    - Use reverse proxy (nginx, IIS)
 
 3. **Authentication**
+
    - Implement JWT or session-based auth
    - Add user management
 
 4. **Restrict CORS**
+
    ```python
    CORS(app, resources={r"/*": {"origins": "https://yourdomain.com"}})
    ```
 
 5. **Logging**
+
    - Configure production logging
    - Use log rotation
 

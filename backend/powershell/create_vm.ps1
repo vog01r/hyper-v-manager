@@ -50,9 +50,9 @@ try {
     # Set processor count
     Set-VMProcessor -VM $newVM -Count $CPUCount -ErrorAction Stop
     
-    # Create virtual hard disk
+    # Create virtual hard disk (Dynamic disk as per requirements)
     $vhdPath = Join-Path $newVM.Path "$Name.vhdx"
-    New-VHD -Path $vhdPath -SizeBytes ($DiskGB * 1GB) -ErrorAction Stop | Out-Null
+    New-VHD -Path $vhdPath -SizeBytes ($DiskGB * 1GB) -Dynamic -ErrorAction Stop | Out-Null
     
     # Attach VHD to VM
     Add-VMHardDiskDrive -VM $newVM -Path $vhdPath -ErrorAction Stop

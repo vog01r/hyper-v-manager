@@ -10,23 +10,34 @@ try {
     foreach ($vm in $vms) {
         try {
             # Get VM metrics
-            $metrics = $vm | Get-VMProcessor | Select-Object -First 1
             $memory = $vm | Get-VMMemory
             
             # Calculate uptime
             $uptime = $null
+            $uptimeString = "N/A"
+            
+            if ($vm.State -eq "Running" -and $vm.Uptime) {
+                $uptimeObj = $vm.Uptime
+                if ($uptimeObj.Days -gt 0) {
+                    $uptimeString = "{0}d {1:D2}h {2:D2}m" -f $uptimeObj.Days, $uptimeObj.Hours, $uptimeObj.Minutes
+                } elseif ($uptimeObj.Hours -gt 0) {
+                    $uptimeString = "{0:D2}h {1:D2}m" -f $uptimeObj.Hours, $uptimeObj.Minutes
+                } else {
+                    $uptimeString = "{0:D2}m {1:D2}s" -f $uptimeObj.Minutes, $uptimeObj.Seconds
+                }
+            }
+            
+            # Get CPU usage (requires running state)
+            $cpuUsage = "N/A"
             if ($vm.State -eq "Running") {
-                $uptime = (Get-Date) - $vm.Uptime
-                $uptimeString = "{0:D2}:{1:D2}:{2:D2}" -f $uptime.Days, $uptime.Hours, $uptime.Minutes
-            } else {
-                $uptimeString = "N/A"
+                $cpuUsage = "$($vm.CPUUsage)%"
             }
             
             $vmObj = @{
                 Name = $vm.Name
                 State = $vm.State.ToString()
-                CPUUsage = "N/A"  # CPU usage requires performance counters
-                MemoryAssigned = [math]::Round($memory.Assigned / 1MB, 2)
+                CPUUsage = $cpuUsage
+                MemoryAssigned = [math]::Round($memory.Assigned / 1MB, 0)
                 Uptime = $uptimeString
             }
             

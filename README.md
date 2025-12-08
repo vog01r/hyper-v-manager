@@ -1,4 +1,4 @@
-# HyperV Manager
+# HyperV Manager *
 
 Une interface web complète pour gérer vos machines virtuelles Hyper-V via PowerShell et Flask.
 

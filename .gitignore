@@ -52,3 +52,4 @@ instance/
 # PowerShell
 *.ps1.log
 
+*.vhdx

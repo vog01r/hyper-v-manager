@@ -7,14 +7,24 @@
       name="description"
       content="Hyper-V Manager - Web-based virtual machine management"
     />
-    <title>Hyper-V Manager</title>
+    <title>Hyper-V Manager | VM Management Dashboard</title>
     <link rel="stylesheet" href="css/style.css" />
+    <!-- Add icons support -->
+    <style>
+      /* Icon styles using Unicode symbols */
+      .icon-vm::before { content: "🖥️ "; }
+      .icon-memory::before { content: "💾 "; }
+      .icon-cpu::before { content: "⚡ "; }
+      .icon-disk::before { content: "💿 "; }
+      .icon-network::before { content: "🌐 "; }
+      .icon-refresh::before { content: "🔄 "; }
+    </style>
   </head>
   <body>
     <div class="container">
       <header>
-        <h1>Hyper-V Manager</h1>
-        <p>Web-based Virtual Machine Management</p>
+        <h1>⚡ Hyper-V Manager</h1>
+        <p>Web-based Virtual Machine Management Dashboard</p>
       </header>
 
       <main>
@@ -23,7 +33,7 @@
           <h2>Create New Virtual Machine</h2>
           <form id="createVmForm">
             <div class="form-group">
-              <label for="vmName">VM Name:</label>
+              <label for="vmName" class="icon-vm">VM Name</label>
               <input
                 type="text"
                 id="vmName"
@@ -36,7 +46,7 @@
             </div>
 
             <div class="form-group">
-              <label for="memoryMB">Memory (MB):</label>
+              <label for="memoryMB" class="icon-memory">Memory (MB)</label>
               <input
                 type="number"
                 id="memoryMB"
@@ -47,10 +57,11 @@
                 value="2048"
                 placeholder="2048"
               />
+              <small>Minimum 512 MB, recommended 2048 MB or higher</small>
             </div>
 
             <div class="form-group">
-              <label for="cpuCount">CPU Count:</label>
+              <label for="cpuCount" class="icon-cpu">CPU Count</label>
               <input
                 type="number"
                 id="cpuCount"
@@ -61,10 +72,11 @@
                 value="2"
                 placeholder="2"
               />
+              <small>Number of virtual processors (1-240)</small>
             </div>
 
             <div class="form-group">
-              <label for="diskGB">Disk Size (GB):</label>
+              <label for="diskGB" class="icon-disk">Disk Size (GB)</label>
               <input
                 type="number"
                 id="diskGB"
@@ -75,11 +87,11 @@
                 value="40"
                 placeholder="40"
               />
-              <small>Dynamic VHDX will be created</small>
+              <small>Dynamic VHDX will be created (expands as needed)</small>
             </div>
 
             <div class="form-group">
-              <label for="switchName">Virtual Switch Name:</label>
+              <label for="switchName" class="icon-network">Virtual Switch Name</label>
               <input
                 type="text"
                 id="switchName"
@@ -87,9 +99,10 @@
                 required
                 placeholder="e.g., Default Switch"
               />
+              <small>Must match an existing Hyper-V virtual switch</small>
             </div>
 
-            <button type="submit" class="btn btn-primary">Create VM</button>
+            <button type="submit" class="btn btn-primary">✨ Create Virtual Machine</button>
           </form>
         </section>
 
@@ -97,7 +110,9 @@
         <section class="card">
           <div class="section-header">
             <h2>Virtual Machines</h2>
-            <button id="refreshBtn" class="btn btn-secondary">Refresh</button>
+            <button id="refreshBtn" class="btn btn-secondary icon-refresh">
+              Refresh List
+            </button>
           </div>
 
           <div id="message" class="message"></div>
@@ -106,17 +121,19 @@
             <table id="vmTable">
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>State</th>
-                  <th>CPU</th>
-                  <th>Memory</th>
-                  <th>Uptime</th>
-                  <th>Actions</th>
+                  <th>🖥️ Name</th>
+                  <th>📊 State</th>
+                  <th>⚡ CPU</th>
+                  <th>💾 Memory</th>
+                  <th>⏱️ Uptime</th>
+                  <th>🎮 Actions</th>
                 </tr>
               </thead>
               <tbody id="vmTableBody">
                 <tr>
-                  <td colspan="6" class="loading">Loading...</td>
+                  <td colspan="6" class="loading">
+                    <div class="loading-spinner"></div> Loading virtual machines...
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -126,7 +143,7 @@
 
       <footer>
         <p>
-          &copy; 2025 Hyper-V Manager | Built with Flask & Hyper-V PowerShell
+          &copy; 2025 Hyper-V Manager | Built with Flask, PowerShell & ❤️
         </p>
       </footer>
     </div>

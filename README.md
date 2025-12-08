@@ -1,169 +1,303 @@
-# HyperV Manager
+# Hyper-V Manager
 
-Une interface web complète pour gérer vos machines virtuelles Hyper-V via PowerShell et Flask.
+A professional web-based management interface for Hyper-V virtual machines. Built with Flask, PowerShell, and modern JavaScript.
 
-## 📋 Prérequis
+## Features
 
-- Windows 10/11 ou Windows Server avec Hyper-V activé
-- Python 3.8 ou supérieur
-- PowerShell 5.1 ou supérieur
-- Accès administrateur pour exécuter les scripts PowerShell
+- ✅ Create virtual machines with custom specifications
+- ✅ List all VMs with real-time status
+- ✅ Start/Stop virtual machines
+- ✅ Delete virtual machines
+- ✅ RESTful API architecture
+- ✅ Modern, responsive UI
+- ✅ Automatic refresh
+- ✅ Comprehensive error handling
 
-## 🚀 Installation
+## Architecture
 
-### 1. Installer les dépendances Python
+```
+hyperv-manager/
+├── backend/
+│   ├── app.py                 # Flask REST API
+│   ├── requirements.txt       # Python dependencies
+│   └── powershell/
+│       ├── create_vm.ps1      # Create VM (dynamic VHDX)
+│       ├── get_vms.ps1        # List all VMs
+│       ├── start_vm.ps1       # Start VM
+│       ├── stop_vm.ps1        # Stop VM
+│       └── remove_vm.ps1      # Remove VM
+├── frontend/
+│   ├── index.html             # UI
+│   ├── css/style.css          # Styling
+│   └── js/main.js             # JavaScript logic
+└── README.md                  # Documentation
+```
 
-Ouvrez PowerShell ou CMD dans le dossier `backend` et exécutez:
+## Prerequisites
+
+- **Windows 10/11 Pro** or **Windows Server** with Hyper-V enabled
+- **Python 3.8+**
+- **PowerShell 5.1+**
+- **Administrator privileges**
+
+## Installation
+
+### 1. Enable Hyper-V
 
 ```powershell
+# Via PowerShell (Administrator)
+Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All
+```
+
+Restart your computer after enabling Hyper-V.
+
+### 2. Configure PowerShell Execution Policy
+
+```powershell
+# Run as Administrator
+Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+### 3. Install Python Dependencies
+
+```bash
 cd backend
 pip install -r requirements.txt
 ```
 
-### 2. Configurer la politique d'exécution PowerShell
+### 4. Verify Virtual Switch
 
-Pour permettre l'exécution des scripts PowerShell, vous devez configurer la politique d'exécution. Ouvrez PowerShell **en tant qu'administrateur** et exécutez:
-
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-```
-
-Ou pour une configuration plus restrictive (recommandé):
-
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
-```
-
-**Note:** La configuration `Bypass` dans le scope `Process` s'applique uniquement à la session PowerShell actuelle et est plus sécurisée.
-
-### 3. Vérifier les switches virtuels Hyper-V
-
-Avant de créer une VM, assurez-vous qu'un switch virtuel existe. Pour lister les switches disponibles:
+Ensure you have at least one virtual switch created:
 
 ```powershell
 Get-VMSwitch
 ```
 
-Notez le nom du switch que vous souhaitez utiliser (par exemple: "Default Switch" ou "External Switch").
-
-## 🏃 Exécution
-
-### Démarrer le serveur Flask
-
-Dans le dossier `backend`, exécutez:
+If none exist, create one:
 
 ```powershell
+New-VMSwitch -Name "Default Switch" -SwitchType Internal
+```
+
+## Usage
+
+### Start the Application
+
+#### Option 1: Quick Start (PowerShell)
+
+```powershell
+.\start.ps1
+```
+
+#### Option 2: Manual Start
+
+```bash
+cd backend
 python app.py
 ```
 
-Le serveur Flask démarrera sur `http://localhost:5000`.
+### Access the Web Interface
 
-### Accéder à l'interface web
+Open your browser and navigate to:
 
-1. Ouvrez votre navigateur web
-2. Naviguez vers `http://localhost:5000` (si vous avez configuré un serveur web pour servir les fichiers frontend)
-   
-   **OU**
-   
-   Ouvrez directement le fichier `frontend/index.html` dans votre navigateur.
+```
+http://localhost:5000
+```
 
-**Note:** Si vous ouvrez directement `index.html`, assurez-vous que le serveur Flask est bien démarré car le JavaScript fait des appels API vers `http://localhost:5000`.
+## API Documentation
 
-### Alternative: Servir le frontend avec Flask
+### Base URL
 
-Pour une meilleure expérience, vous pouvez modifier `app.py` pour servir également les fichiers statiques du frontend. Ajoutez cette route:
+```
+http://localhost:5000/api
+```
+
+### Endpoints
+
+| Method | Endpoint            | Description  | Body                                             |
+| ------ | ------------------- | ------------ | ------------------------------------------------ |
+| POST   | `/vms`              | Create VM    | `{name, memoryMB, cpuCount, diskGB, switchName}` |
+| GET    | `/vms`              | List all VMs | -                                                |
+| POST   | `/vms/{name}/start` | Start VM     | -                                                |
+| POST   | `/vms/{name}/stop`  | Stop VM      | -                                                |
+| DELETE | `/vms/{name}`       | Delete VM    | -                                                |
+| GET    | `/health`           | Health check | -                                                |
+
+### Example: Create VM
+
+```bash
+curl -X POST http://localhost:5000/api/vms \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "TestVM",
+    "memoryMB": 2048,
+    "cpuCount": 2,
+    "diskGB": 40,
+    "switchName": "Default Switch"
+  }'
+```
+
+### Response Format
+
+```json
+{
+  "success": true,
+  "data": {
+    "message": "Virtual machine 'TestVM' created successfully",
+    "vmName": "TestVM"
+  }
+}
+```
+
+## Configuration
+
+### Backend (`backend/app.py`)
+
+- **Host**: `127.0.0.1` (localhost only for security)
+- **Port**: `5000`
+- **Script Timeout**: `60 seconds`
+- **Debug Mode**: `True` (disable in production)
+
+### Frontend (`frontend/js/main.js`)
+
+- **API Base URL**: `http://localhost:5000/api`
+- **Auto-refresh Interval**: `30 seconds`
+- **Message Timeout**: `5 seconds`
+
+## Security Features
+
+- ✅ Input validation (VM name, memory, CPU, disk)
+- ✅ Parameter sanitization
+- ✅ Script execution timeout
+- ✅ XSS protection (HTML escaping)
+- ✅ CORS configuration
+- ✅ Error handling and logging
+- ✅ PowerShell strict mode
+
+## Development
+
+### Project Structure
+
+```
+├── backend/                    # Python Flask API
+│   ├── app.py                 # Main API application
+│   ├── requirements.txt       # Python packages
+│   └── powershell/            # PowerShell scripts
+│       └── *.ps1              # VM management scripts
+├── frontend/                   # Web interface
+│   ├── index.html             # Main HTML
+│   ├── css/                   # Stylesheets
+│   └── js/                    # JavaScript
+└── start.ps1                  # Quick start script
+```
+
+### Code Quality
+
+- **PowerShell**: Follows best practices with strict mode, comprehensive error handling, and documentation
+- **Python**: Type hints, logging, validation, and professional structure
+- **JavaScript**: Modern ES6+, JSDoc comments, modular architecture
+
+## Troubleshooting
+
+### Hyper-V Not Found
+
+```powershell
+# Verify Hyper-V is installed
+Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V
+```
+
+### Execution Policy Error
+
+```powershell
+Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+### Virtual Switch Not Found
+
+```powershell
+# List available switches
+Get-VMSwitch
+
+# Create a new switch if needed
+New-VMSwitch -Name "Default Switch" -SwitchType Internal
+```
+
+### Port 5000 Already in Use
+
+Change the port in `backend/app.py`:
 
 ```python
-@app.route('/')
-def index():
-    return send_from_directory('../frontend', 'index.html')
-
-@app.route('/<path:path>')
-def serve_static(path):
-    return send_from_directory('../frontend', path)
+app.run(host='127.0.0.1', port=5001)
 ```
 
-Puis accédez à `http://localhost:5000` directement.
+And update `frontend/js/main.js`:
 
-## 📖 Utilisation
-
-### Créer une VM
-
-1. Remplissez le formulaire avec:
-   - **Nom de la VM**: Un nom unique pour votre machine virtuelle
-   - **Mémoire (MB)**: Minimum 512 MB
-   - **Nombre de CPU**: Minimum 1
-   - **Taille du disque (GB)**: Minimum 1 GB
-   - **Nom du switch virtuel**: Le nom exact d'un switch Hyper-V existant
-
-2. Cliquez sur "Créer la VM"
-
-### Gérer les VMs
-
-- **Actualiser**: Cliquez sur le bouton "Actualiser" pour mettre à jour la liste des VMs
-- **Démarrer**: Cliquez sur "Démarrer" pour démarrer une VM arrêtée
-- **Arrêter**: Cliquez sur "Arrêter" pour arrêter une VM en cours d'exécution
-- **Supprimer**: Cliquez sur "Supprimer" pour supprimer définitivement une VM (avec confirmation)
-
-## 🏗️ Architecture
-
-```
-hyperv-manager/
-│
-├── backend/
-│   ├── app.py                 # Serveur Flask avec routes API
-│   ├── requirements.txt       # Dépendances Python
-│   └── powershell/
-│       ├── create_vm.ps1      # Script de création de VM
-│       ├── get_vms.ps1        # Script de récupération des VMs
-│       ├── start_vm.ps1       # Script de démarrage de VM
-│       ├── stop_vm.ps1        # Script d'arrêt de VM
-│       └── remove_vm.ps1      # Script de suppression de VM
-│
-├── frontend/
-│   ├── index.html            # Interface utilisateur principale
-│   ├── css/
-│   │   └── style.css         # Styles CSS modernes
-│   └── js/
-│       └── main.js           # Logique JavaScript et appels API
-│
-└── README.md                 # Ce fichier
+```javascript
+const CONFIG = {
+    API_BASE_URL: 'http://localhost:5001/api',
+    ...
+};
 ```
 
-## 🔌 API Endpoints
+## Production Deployment
 
-- `POST /create_vm` - Créer une nouvelle VM
-- `GET /vms` - Récupérer la liste de toutes les VMs
-- `POST /start_vm` - Démarrer une VM
-- `POST /stop_vm` - Arrêter une VM
-- `POST /remove_vm` - Supprimer une VM
-- `GET /health` - Vérifier l'état du serveur
+For production use, consider:
 
-## ⚠️ Notes importantes
+1. **Disable Debug Mode**
 
-1. **Permissions**: Vous devez exécuter PowerShell et Flask avec des privilèges administrateur pour gérer Hyper-V.
+   ```python
+   app.run(debug=False, ...)
+   ```
 
-2. **Sécurité**: Ce projet est conçu pour un usage local. Ne l'exposez pas sur Internet sans sécurisation appropriée.
+2. **Use HTTPS**
 
-3. **Validation**: Les scripts PowerShell valident les entrées et retournent des messages d'erreur clairs en cas de problème.
+   - Configure SSL certificates
+   - Use reverse proxy (nginx, IIS)
 
-4. **Suppression de VM**: La suppression d'une VM est irréversible. Les disques virtuels associés peuvent être supprimés selon la configuration Hyper-V.
+3. **Authentication**
 
-## 🐛 Dépannage
+   - Implement JWT or session-based auth
+   - Add user management
 
-### Erreur: "Execution Policy"
-Si vous obtenez une erreur de politique d'exécution, exécutez PowerShell en tant qu'administrateur et configurez la politique comme indiqué dans la section Installation.
+4. **Restrict CORS**
 
-### Erreur: "VM not found"
-Vérifiez que le nom de la VM est correct et qu'elle existe dans Hyper-V.
+   ```python
+   CORS(app, resources={r"/*": {"origins": "https://yourdomain.com"}})
+   ```
 
-### Erreur: "Switch not found"
-Vérifiez que le nom du switch virtuel est correct en utilisant `Get-VMSwitch` dans PowerShell.
+5. **Logging**
 
-### Le serveur Flask ne démarre pas
-Vérifiez que le port 5000 n'est pas déjà utilisé par une autre application.
+   - Configure production logging
+   - Use log rotation
 
-## 📝 Licence
+6. **Rate Limiting**
+   - Implement request throttling
+   - Add API quotas
 
-Ce projet est fourni tel quel, sans garantie.
+## Technologies
 
+- **Backend**: Python 3, Flask, Flask-CORS
+- **Frontend**: HTML5, CSS3, JavaScript ES6+
+- **Automation**: PowerShell 5.1+, Hyper-V
+- **API**: RESTful JSON
+
+## License
+
+This project is provided as-is for educational and professional use.
+
+## Contributing
+
+Contributions are welcome! Please ensure:
+
+- Code follows existing style and standards
+- All scripts include proper error handling
+- Documentation is updated
+- Tests pass (if applicable)
+
+## Support
+
+For issues, questions, or contributions, please open an issue on the repository.
+
+---
+
+**Built with ❤️ for Hyper-V administrators**

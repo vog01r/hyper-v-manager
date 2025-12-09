@@ -52,3 +52,8 @@ instance/
 # PowerShell
 *.ps1.log
 
+# ISO files (ignore everywhere except iso/ folder)
+*.iso
+!iso/*.iso
+
+

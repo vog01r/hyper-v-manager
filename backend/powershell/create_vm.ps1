@@ -12,7 +12,10 @@ param(
     [int]$DiskGB,
     
     [Parameter(Mandatory=$true)]
-    [string]$SwitchName
+    [string]$SwitchName,
+    
+    [Parameter(Mandatory=$false)]
+    [string]$IsoPath
 )
 
 # Error handling
@@ -45,7 +48,7 @@ try {
     }
     
     # Create new VM
-    $newVM = New-VM -Name $Name -MemoryStartupBytes ($MemoryMB * 1MB) -Generation 2 -ErrorAction Stop
+    $newVM = New-VM -Name $Name -MemoryStartupBytes ($MemoryMB * 1MB) -Generation 1 -ErrorAction Stop
     
     # Set processor count
     Set-VMProcessor -VM $newVM -Count $CPUCount -ErrorAction Stop
@@ -60,11 +63,26 @@ try {
     # Connect VM to switch
     Connect-VMNetworkAdapter -VM $newVM -SwitchName $SwitchName -ErrorAction Stop
     
+    # Mount ISO if provided
+    $isoMounted = $false
+    if ($IsoPath -and (Test-Path $IsoPath)) {
+        Add-VMDvdDrive -VM $newVM -Path $IsoPath -ErrorAction Stop
+        $isoMounted = $true
+        Write-Host "ISO monté: $IsoPath" -ForegroundColor Green
+    }
+    
     # Return success message as JSON
+    $message = "VM '$Name' created successfully"
+    if ($isoMounted) {
+        $isoFileName = Split-Path -Leaf $IsoPath
+        $message += " with ISO '$isoFileName' mounted"
+    }
+    
     $result = @{
         success = $true
-        message = "VM '$Name' created successfully"
+        message = $message
         vmName = $Name
+        isoMounted = $isoMounted
     }
     
     $result | ConvertTo-Json

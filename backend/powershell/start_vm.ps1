@@ -1,45 +1,57 @@
+<#
+.SYNOPSIS
+    Starts a Hyper-V virtual machine.
+
+.DESCRIPTION
+    This script starts the specified VM if it's not already running.
+
+.PARAMETER Name
+    The name of the virtual machine to start.
+
+.EXAMPLE
+    .\start_vm.ps1 -Name "TestVM"
+#>
+
 param(
-    [Parameter(Mandatory=$true)]
+    [Parameter(Mandatory = $true, HelpMessage = "Name of the VM to start")]
+    [ValidateNotNullOrEmpty()]
     [string]$Name
 )
 
+Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 try {
-    # Check if VM exists
+    # Verify VM exists
     $vm = Get-VM -Name $Name -ErrorAction Stop
     
-    if (-not $vm) {
-        throw "VM '$Name' not found"
-    }
-    
-    # Check current state
+    # Check if already running
     if ($vm.State -eq "Running") {
-        $result = @{
+        @{
             success = $true
-            message = "VM '$Name' is already running"
-        }
-        $result | ConvertTo-Json
+            message = "Virtual machine '$Name' is already running"
+        } | ConvertTo-Json -Compress
         exit 0
     }
     
-    # Start VM
+    # Start the VM
     Start-VM -VM $vm -ErrorAction Stop
     
-    $result = @{
+    # Return success response
+    @{
         success = $true
-        message = "VM '$Name' started successfully"
-    }
+        message = "Virtual machine '$Name' started successfully"
+    } | ConvertTo-Json -Compress
     
-    $result | ConvertTo-Json
+    exit 0
 }
 catch {
-    $errorResult = @{
+    # Return error response
+    @{
         success = $false
-        error = $_.Exception.Message
-    }
+        error   = $_.Exception.Message
+    } | ConvertTo-Json -Compress
     
-    $errorResult | ConvertTo-Json
     exit 1
 }
 

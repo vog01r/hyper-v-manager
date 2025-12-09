@@ -1,85 +1,153 @@
 <!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HyperV Manager</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Hyper-V Manager - Web-based virtual machine management"
+    />
+    <title>Hyper-V Manager | VM Management Dashboard</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <!-- Add icons support -->
+    <style>
+      /* Icon styles using Unicode symbols */
+      .icon-vm::before { content: "🖥️ "; }
+      .icon-memory::before { content: "💾 "; }
+      .icon-cpu::before { content: "⚡ "; }
+      .icon-disk::before { content: "💿 "; }
+      .icon-network::before { content: "🌐 "; }
+      .icon-refresh::before { content: "🔄 "; }
+    </style>
+  </head>
+  <body>
     <div class="container">
-        <header>
-            <h1>HyperV Manager</h1>
-            <p>Gestionnaire de machines virtuelles Hyper-V</p>
-        </header>
+      <header>
+        <h1>⚡ Hyper-V Manager</h1>
+        <p>Web-based Virtual Machine Management Dashboard</p>
+      </header>
 
-        <main>
-            <!-- Create VM Form -->
-            <section class="card">
-                <h2>Créer une nouvelle machine virtuelle</h2>
-                <form id="createVmForm">
-                    <div class="form-group">
-                        <label for="vmName">Nom de la VM:</label>
-                        <input type="text" id="vmName" name="name" required placeholder="Ex: MyVM">
-                    </div>
+      <main>
+        <!-- Create VM Form -->
+        <section class="card">
+          <h2>Create New Virtual Machine</h2>
+          <form id="createVmForm">
+            <div class="form-group">
+              <label for="vmName" class="icon-vm">VM Name</label>
+              <input
+                type="text"
+                id="vmName"
+                name="name"
+                required
+                placeholder="e.g., MyVM"
+                pattern="[a-zA-Z0-9_\-\.]+"
+                title="Only alphanumeric, underscore, hyphen, and period allowed"
+              />
+            </div>
 
-                    <div class="form-group">
-                        <label for="memoryMB">Mémoire (MB):</label>
-                        <input type="number" id="memoryMB" name="memoryMB" required min="512" value="2048" placeholder="2048">
-                    </div>
+            <div class="form-group">
+              <label for="memoryMB" class="icon-memory">Memory (MB)</label>
+              <input
+                type="number"
+                id="memoryMB"
+                name="memoryMB"
+                required
+                min="512"
+                max="1048576"
+                value="2048"
+                placeholder="2048"
+              />
+              <small>Minimum 512 MB, recommended 2048 MB or higher</small>
+            </div>
 
-                    <div class="form-group">
-                        <label for="cpuCount">Nombre de CPU:</label>
-                        <input type="number" id="cpuCount" name="cpuCount" required min="1" value="2" placeholder="2">
-                    </div>
+            <div class="form-group">
+              <label for="cpuCount" class="icon-cpu">CPU Count</label>
+              <input
+                type="number"
+                id="cpuCount"
+                name="cpuCount"
+                required
+                min="1"
+                max="240"
+                value="2"
+                placeholder="2"
+              />
+              <small>Number of virtual processors (1-240)</small>
+            </div>
 
-                    <div class="form-group">
-                        <label for="diskGB">Taille du disque (GB):</label>
-                        <input type="number" id="diskGB" name="diskGB" required min="1" value="40" placeholder="40">
-                    </div>
+            <div class="form-group">
+              <label for="diskGB" class="icon-disk">Disk Size (GB)</label>
+              <input
+                type="number"
+                id="diskGB"
+                name="diskGB"
+                required
+                min="1"
+                max="64000"
+                value="40"
+                placeholder="40"
+              />
+              <small>Dynamic VHDX will be created (expands as needed)</small>
+            </div>
 
-                    <div class="form-group">
-                        <label for="switchName">Nom du switch virtuel:</label>
-                        <input type="text" id="switchName" name="switchName" required placeholder="Ex: Default Switch">
-                    </div>
+            <div class="form-group">
+              <label for="switchName" class="icon-network">Virtual Switch Name</label>
+              <input
+                type="text"
+                id="switchName"
+                name="switchName"
+                required
+                placeholder="e.g., Default Switch"
+              />
+              <small>Must match an existing Hyper-V virtual switch</small>
+            </div>
 
-                    <button type="submit" class="btn btn-primary">Créer la VM</button>
-                </form>
-            </section>
+            <button type="submit" class="btn btn-primary">✨ Create Virtual Machine</button>
+          </form>
+        </section>
 
-            <!-- VM List Section -->
-            <section class="card">
-                <div class="section-header">
-                    <h2>Machines virtuelles</h2>
-                    <button id="refreshBtn" class="btn btn-secondary">Actualiser</button>
-                </div>
+        <!-- VM List Section -->
+        <section class="card">
+          <div class="section-header">
+            <h2>Virtual Machines</h2>
+            <button id="refreshBtn" class="btn btn-secondary icon-refresh">
+              Refresh List
+            </button>
+          </div>
 
-                <div id="message" class="message"></div>
+          <div id="message" class="message"></div>
 
-                <div class="table-container">
-                    <table id="vmTable">
-                        <thead>
-                            <tr>
-                                <th>Nom</th>
-                                <th>État</th>
-                                <th>CPU</th>
-                                <th>Mémoire (MB)</th>
-                                <th>Uptime</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="vmTableBody">
-                            <tr>
-                                <td colspan="6" class="loading">Chargement...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </main>
+          <div class="table-container">
+            <table id="vmTable">
+              <thead>
+                <tr>
+                  <th>🖥️ Name</th>
+                  <th>📊 State</th>
+                  <th>⚡ CPU</th>
+                  <th>💾 Memory</th>
+                  <th>⏱️ Uptime</th>
+                  <th>🎮 Actions</th>
+                </tr>
+              </thead>
+              <tbody id="vmTableBody">
+                <tr>
+                  <td colspan="6" class="loading">
+                    <div class="loading-spinner"></div> Loading virtual machines...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <p>
+          &copy; 2025 Hyper-V Manager | Built with Flask, PowerShell & ❤️
+        </p>
+      </footer>
     </div>
 
     <script src="js/main.js"></script>
-</body>
+  </body>
 </html>
-

@@ -1,67 +1,87 @@
+<#
+.SYNOPSIS
+    Retrieves information about all Hyper-V virtual machines.
+
+.DESCRIPTION
+    This script queries all VMs and returns their status including name, state,
+    CPU usage, memory assignment, and uptime in JSON format.
+
+.EXAMPLE
+    .\get_vms.ps1
+#>
+
+Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 try {
-    # Get all VMs
+    # Get all virtual machines
     $vms = Get-VM -ErrorAction Stop
     
-    # Build array of VM objects
+    # Build VM list
     $vmList = @()
     
     foreach ($vm in $vms) {
         try {
-            # Get VM metrics
-            $metrics = $vm | Get-VMProcessor | Select-Object -First 1
-            $memory = $vm | Get-VMMemory
+            $memory = Get-VMMemory -VM $vm
             
-            # Calculate uptime
-            $uptime = $null
-            if ($vm.State -eq "Running") {
-                $uptime = (Get-Date) - $vm.Uptime
-                $uptimeString = "{0:D2}:{1:D2}:{2:D2}" -f $uptime.Days, $uptime.Hours, $uptime.Minutes
-            } else {
-                $uptimeString = "N/A"
+            # Calculate uptime for running VMs
+            $uptimeString = "N/A"
+            if ($vm.State -eq "Running" -and $vm.Uptime) {
+                $uptime = $vm.Uptime
+                if ($uptime.Days -gt 0) {
+                    $uptimeString = "{0}d {1:D2}h {2:D2}m" -f $uptime.Days, $uptime.Hours, $uptime.Minutes
+                }
+                elseif ($uptime.Hours -gt 0) {
+                    $uptimeString = "{0:D2}h {1:D2}m" -f $uptime.Hours, $uptime.Minutes
+                }
+                else {
+                    $uptimeString = "{0:D2}m {1:D2}s" -f $uptime.Minutes, $uptime.Seconds
+                }
             }
             
-            $vmObj = @{
-                Name = $vm.Name
-                State = $vm.State.ToString()
-                CPUUsage = "N/A"  # CPU usage requires performance counters
-                MemoryAssigned = [math]::Round($memory.Assigned / 1MB, 2)
-                Uptime = $uptimeString
+            # Get CPU usage for running VMs
+            $cpuUsage = "N/A"
+            if ($vm.State -eq "Running" -and $null -ne $vm.CPUUsage) {
+                $cpuUsage = "{0}%" -f $vm.CPUUsage
             }
             
-            $vmList += $vmObj
+            # Build VM object
+            $vmList += @{
+                Name           = $vm.Name
+                State          = $vm.State.ToString()
+                CPUUsage       = $cpuUsage
+                MemoryAssigned = [math]::Round($memory.Assigned / 1MB, 0)
+                Uptime         = $uptimeString
+            }
         }
         catch {
-            # If we can't get details for a VM, still include it with basic info
-            $vmObj = @{
-                Name = $vm.Name
-                State = $vm.State.ToString()
-                CPUUsage = "N/A"
+            # Include VM with basic info if detailed metrics fail
+            $vmList += @{
+                Name           = $vm.Name
+                State          = $vm.State.ToString()
+                CPUUsage       = "N/A"
                 MemoryAssigned = "N/A"
-                Uptime = "N/A"
+                Uptime         = "N/A"
             }
-            
-            $vmList += $vmObj
         }
     }
     
-    # Return as JSON
-    $result = @{
+    # Return success response
+    @{
         success = $true
-        vms = $vmList
-    }
+        vms     = $vmList
+    } | ConvertTo-Json -Depth 10 -Compress
     
-    $result | ConvertTo-Json -Depth 10
+    exit 0
 }
 catch {
-    $errorResult = @{
+    # Return error response
+    @{
         success = $false
-        error = $_.Exception.Message
-        vms = @()
-    }
+        error   = $_.Exception.Message
+        vms     = @()
+    } | ConvertTo-Json -Compress
     
-    $errorResult | ConvertTo-Json
     exit 1
 }
 

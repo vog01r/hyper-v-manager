@@ -1,17 +1,30 @@
+<#
+.SYNOPSIS
+    Removes a Hyper-V virtual machine.
+
+.DESCRIPTION
+    This script stops (if running) and removes the specified VM.
+    Note: This does not delete the VHD files.
+
+.PARAMETER Name
+    The name of the virtual machine to remove.
+
+.EXAMPLE
+    .\remove_vm.ps1 -Name "TestVM"
+#>
+
 param(
-    [Parameter(Mandatory=$true)]
+    [Parameter(Mandatory = $true, HelpMessage = "Name of the VM to remove")]
+    [ValidateNotNullOrEmpty()]
     [string]$Name
 )
 
+Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 try {
-    # Check if VM exists
+    # Verify VM exists
     $vm = Get-VM -Name $Name -ErrorAction Stop
-    
-    if (-not $vm) {
-        throw "VM '$Name' not found"
-    }
     
     # Stop VM if running
     if ($vm.State -ne "Off") {
@@ -19,23 +32,24 @@ try {
         Start-Sleep -Seconds 2
     }
     
-    # Remove VM (this will also remove associated VHDs if configured)
+    # Remove the VM
     Remove-VM -VM $vm -Force -ErrorAction Stop
     
-    $result = @{
+    # Return success response
+    @{
         success = $true
-        message = "VM '$Name' removed successfully"
-    }
+        message = "Virtual machine '$Name' removed successfully"
+    } | ConvertTo-Json -Compress
     
-    $result | ConvertTo-Json
+    exit 0
 }
 catch {
-    $errorResult = @{
+    # Return error response
+    @{
         success = $false
-        error = $_.Exception.Message
-    }
+        error   = $_.Exception.Message
+    } | ConvertTo-Json -Compress
     
-    $errorResult | ConvertTo-Json
     exit 1
 }
 

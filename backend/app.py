@@ -219,11 +219,6 @@ def create_vm():
             'success': False,
             'error': str(e)
         }), 500
-    
-    if result['success']:
-        return jsonify(result), 200
-    else:
-        return jsonify(result), 500
 
 @app.route('/vms', methods=['GET'])
 def get_vms():

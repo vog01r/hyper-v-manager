@@ -15,7 +15,7 @@
 1. Ouvrez PowerShell **en tant qu'administrateur**
 2. Naviguez vers le dossier du projet:
    ```powershell
-   cd C:\Users\David\Desktop\git\lab\hyperv-manager
+   cd "chemin\vers\votre\dossier\hyperv-manager"
    ```
 3. Exécutez le script de démarrage:
    ```powershell
@@ -28,7 +28,7 @@
 
 2. Installez les dépendances Python:
    ```powershell
-   cd C:\Users\David\Desktop\git\lab\hyperv-manager\backend
+   cd "chemin\vers\votre\dossier\hyperv-manager\backend"
    python -m pip install -r requirements.txt
    ```
    

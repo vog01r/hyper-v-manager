@@ -1,0 +1,24 @@
+# Requirements.txt sécurisé - Hyper-V Manager
+# Versions mises à jour pour corriger les vulnérabilités CVE identifiées
+# Date de mise à jour : 28 décembre 2025
+
+# Flask - Framework web principal
+Flask>=3.0.3
+
+# Flask-CORS - Gestion CORS (corrige CVE-2024-6839, CVE-2024-6844, CVE-2024-1681, CVE-2024-6221)
+flask-cors>=6.0.0
+
+# Flask-SocketIO - WebSockets pour Flask
+flask-socketio>=5.3.6
+
+# Python-SocketIO - Client/serveur SocketIO (corrige les vulnérabilités de session)
+python-socketio>=5.11.4
+
+# Eventlet - Serveur WSGI asynchrone (corrige CVE-2021-21419, CVE-2023-5625, CVE-2024-3651)
+eventlet>=0.40.4
+
+# Dépendances de sécurité supplémentaires recommandées
+# Uncomment if needed:
+# cryptography>=41.0.8  # Pour le chiffrement
+# werkzeug>=3.0.1       # Serveur WSGI sécurisé
+# jinja2>=3.1.3         # Moteur de templates sécurisé

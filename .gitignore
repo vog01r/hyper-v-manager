@@ -56,4 +56,12 @@ instance/
 *.iso
 !iso/*.iso
 
+# Temporary files
+*.tmp
+*.temp
+*~
+
+# Editor backup files
+*.bak
+*.orig
 
